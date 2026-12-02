@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis ASAS 1 IPA Kelas 8 (2026/2027)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .card-soal { break-inside: avoid; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header & Navigasi Kontrol -->
+  <header class="bg-indigo-700 text-white shadow-lg sticky top-0 z-30 no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight">ASAS 1 IPA Kelas 8 (2026/2027)</h1>
+        <p class="text-xs text-indigo-200">Klik pilihan A, B, C, atau D langsung untuk menjawab & melihat pembahasan</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filterMateri" class="bg-indigo-800 text-white text-xs sm:text-sm rounded-lg px-3 py-2 border border-indigo-500 focus:outline-none">
+          <option value="ALL">Semua Bab (40 Soal)</option>
+          <option value="Bab 1">Bab 1: Sel & Mikroskop (1–12)</option>
+          <option value="Bab 2">Bab 2: Tubuh Manusia (13–28)</option>
+          <option value="Bab 3">Bab 3: Usaha, Daya & Energi (29–35)</option>
+          <option value="Bab 4">Bab 4: Pesawat Sederhana (36–40)</option>
+        </select>
+        <button id="toggleKunciBtn" type="button" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow">
+          Tampilkan Semua Kunci
+        </button>
+        <button id="resetBtn" type="button" class="bg-rose-500 hover:bg-rose-600 text-white text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow">
+          Reset
+        </button>
+        <button type="button" onclick="window.print()" class="bg-white text-indigo-700 hover:bg-indigo-50 text-xs sm:text-sm font-semibold px-3 py-2 rounded-lg transition shadow">
+          Cetak
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-5xl mx-auto px-4 py-6">
+    <!-- Kartu Informasi & Skor -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-5 mb-6 shadow-sm">
+      <div class="text-center">
+        <h2 class="text-base sm:text-lg font-bold uppercase text-slate-900">Asesmen Sumatif Akhir Semester (ASAS) Ganjil</h2>
+        <p class="text-xs sm:text-sm font-medium text-slate-600">Ilmu Pengetahuan Alam (IPA) • Kelas VIII • Tahun Ajaran 2026/2027</p>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-3 text-xs sm:text-sm">
+        <span class="text-slate-600 font-medium">Total: 40 Soal Pilihan Ganda</span>
+        <div id="skorBadge" class="font-bold text-indigo-700 bg-indigo-50 px-4 py-1.5 rounded-full border border-indigo-200 no-print">
+          Terjawab: 0/40 • Benar: 0 • Nilai: 0
+        </div>
+        <span class="text-slate-600 font-medium">Waktu: 120 Menit</span>
+      </div>
+    </div>
+
+    <!-- Wadah Daftar Soal -->
+    <div id="soalContainer" class="space-y-5"></div>
+  </main>
+
+  <script>
+    // Data 40 Soal Lengkap Sesuai Kisi-Kisi ASAS 1 IPA Kelas 8
+    const bankSoal = [
+      {
+        no: 1,
+        bab: "Bab 1",
+        indikator: "Sel sebagai unit terkecil penyusun struktur dan fungsi makhluk hidup",
+        pertanyaan: "Sel disebut sebagai unit struktural dan fungsional terkecil dari makhluk hidup karena ....",
+        opsi: {
+          A: "sel hanya dapat dilihat menggunakan mikroskop elektron",
+          B: "sel menyusun tubuh makhluk hidup dan di dalamnya berlangsung aktivitas kehidupan",
+          C: "semua sel makhluk hidup memiliki bentuk dan ukuran yang identik",
+          D: "sel tidak dapat membelah diri untuk membentuk jaringan baru"
+        },
+        kunci: "B",
+        pembahasan: "Secara struktural sel menyusun tubuh makhluk hidup, dan secara fungsional di dalam sel berlangsung proses metabolisme kehidupan."
+      },
+      {
+        no: 2,
+        bab: "Bab 1",
+        indikator: "Nama organel-organel di dalam sel hewan dan fungsinya (beserta bentuk organelnya)",
+        pertanyaan: "Organel sel hewan yang berbentuk oval memanjang, bermembran ganda dengan membran dalam berlekuk-lekuk (krista), dan berfungsi sebagai tempat respirasi sel penghasil energi (ATP) adalah ....",
+        opsi: {
+          A: "Badan Golgi",
+          B: "Retikulum Endoplasma",
+          C: "Mitokondria",
+          D: "Lisosom"
+        },
+        kunci: "C",
+        pembahasan: "Mitokondria memiliki membran ganda berlekuk (krista) dan berfungsi sebagai pusat respirasi seluler penghasil energi."
+      },
+      {
+        no: 3,
+        bab: "Bab 1",
+        indikator: "Nama organel-organel di dalam sel tumbuhan dan fungsinya (beserta bentuk organelnya)",
+        pertanyaan: "Pada sel tumbuhan terdapat organel berbentuk lensa bikonveks yang mengandung pigmen hijau daun dan berperan menangkap energi cahaya untuk fotosintesis. Organel tersebut adalah ....",
+        opsi: {
+          A: "Kloroplas",
+          B: "Vakuola sentral",
+          C: "Sentrosom",
+          D: "Ribosom"
+        },
+        kunci: "A",
+        pembahasan: "Kloroplas adalah plastida berbentuk lensa yang mengandung klorofil untuk melangsungkan fotosintesis."
+      },
+      {
+        no: 4,
+        bab: "Bab 1",
+        indikator: "Perbedaan struktur sel tumbuhan dan sel hewan",
+        pertanyaan: "Pasangan organel yang hanya dimiliki oleh sel tumbuhan tetapi tidak dimiliki oleh sel hewan adalah ....",
+        opsi: {
+          A: "membran sel dan nukleus",
+          B: "dinding sel dan plastida (kloroplas)",
+          C: "mitokondria dan ribosom",
+          D: "lisosom dan sentriol"
+        },
+        kunci: "B",
+        pembahasan: "Dinding sel dan plastida (kloroplas) hanya ditemukan pada sel tumbuhan, sedangkan lisosom dan sentriol umumnya khas pada sel hewan."
+      },
+      {
+        no: 5,
+        bab: "Bab 1",
+        indikator: "Bagian-bagian mikroskop cahaya beserta fungsinya",
+        pertanyaan: "Bagian mikroskop cahaya yang berfungsi mengatur banyak sedikitnya cahaya yang masuk menuju kondensor dan preparat adalah ....",
+        opsi: {
+          A: "Revolver",
+          B: "Diafragma",
+          C: "Makrometer",
+          D: "Tabung mikroskop"
+        },
+        kunci: "B",
+        pembahasan: "Diafragma berfungsi mengatur bukaan lubang cahaya sehingga intensitas cahaya yang mengenai preparat sesuai."
+      },
+      {
+        no: 6,
+        bab: "Bab 1",
+        indikator: "Prosedur penggunaan mikroskop cahaya (Langkah-langkah memfokuskan bayangan)",
+        pertanyaan: "Saat mengamati preparat menggunakan mikroskop cahaya, setelah meletakkan preparat di meja benda dan mengatur cahaya, langkah tepat untuk memfokuskan bayangan secara kasar adalah memutar ....",
+        opsi: {
+          A: "mikrometer sambil mata melihat melalui lensa okuler",
+          B: "makrometer secara perlahan hingga bayangan mulai tampak",
+          C: "revolver ke perbesaran 100x secara langsung",
+          D: "diafragma hingga cahaya tertutup sepenuhnya"
+        },
+        kunci: "B",
+        pembahasan: "Pemfokusan awal selalu dimulai pada perbesaran lemah dengan memutar makrometer (pemutar kasar) secara perlahan, lalu diperjelas dengan mikrometer."
+      },
+      {
+        no: 7,
+        bab: "Bab 1",
+        indikator: "Menghitung perbesaran total mikroskop cahaya dari perbesaran lensa okuler dan objektif",
+        pertanyaan: "Seorang siswa mengamati jaringan daun menggunakan mikroskop dengan lensa okuler 10x dan lensa objektif 40x. Perbesaran total bayangan yang diamati siswa tersebut adalah ....",
+        opsi: {
+          A: "50 kali",
+          B: "140 kali",
+          C: "400 kali",
+          D: "4.000 kali"
+        },
+        kunci: "C",
+        pembahasan: "Perbesaran total = Perbesaran lensa okuler × Perbesaran lensa objektif = 10 × 40 = 400 kali."
+      },
+      {
+        no: 8,
+        bab: "Bab 1",
+        indikator: "Keunggulan dan kekurangan mikroskop cahaya",
+        pertanyaan: "Salah satu keunggulan mikroskop cahaya dibandingkan mikroskop elektron adalah ....",
+        opsi: {
+          A: "mampu memperbesar objek hingga jutaan kali",
+          B: "dapat digunakan untuk mengamati sel atau mikroorganisme yang masih hidup",
+          C: "menghasilkan gambar 3 dimensi organel dalam sel secara rinci",
+          D: "tidak memerlukan sumber cahaya atau listrik sama sekali"
+        },
+        kunci: "B",
+        pembahasan: "Mikroskop cahaya dapat mengamati spesimen/sel yang masih hidup dan berwarna alami, meskipun perbesaran maksimalnya terbatas sekitar 1.000x."
+      },
+      {
+        no: 9,
+        bab: "Bab 1",
+        indikator: "Fungsi sel darah merah, putih, dan trombosit, berdasarkan bentuk dan ciri-cirinya",
+        pertanyaan: "Sel darah manusia yang memiliki bentuk bikonkaf (cekung di kedua sisi) dan tidak memiliki inti sel saat dewasa agar mampu mengikat oksigen secara maksimal adalah ....",
+        opsi: {
+          A: "Eritrosit (sel darah merah)",
+          B: "Leukosit (sel darah putih)",
+          C: "Trombosit (keping darah)",
+          D: "Limfosit"
+        },
+        kunci: "A",
+        pembahasan: "Eritrosit berbentuk bikonkaf dan tidak berinti sehingga luas permukaannya besar untuk menampung hemoglobin pengikat oksigen."
+      },
+      {
+        no: 10,
+        bab: "Bab 1",
+        indikator: "Spesialisasi sel di daun dan akar tumbuhan",
+        pertanyaan: "Sel rambut akar pada tumbuhan mengalami spesialisasi berupa pemanjangan dinding sel epidermis. Tujuan utama spesialisasi tersebut adalah ....",
+        opsi: {
+          A: "melindungi akar dari serangan serangga tanah",
+          B: "memperluas bidang penyerapan air dan garam mineral dari dalam tanah",
+          C: "menyimpan cadangan makanan hasil fotosintesis",
+          D: "melakukan pertukaran gas oksigen dan karbon dioksida"
+        },
+        kunci: "B",
+        pembahasan: "Rambut akar memperluas permukaan kontak antara akar dan partikel tanah sehingga penyerapan air dan mineral jauh lebih optimal."
+      },
+      {
+        no: 11,
+        bab: "Bab 1",
+        indikator: "Urutan tingkat organisasi kehidupan dari sederhana hingga kompleks",
+        pertanyaan: "Urutan tingkatan organisasi kehidupan dari yang paling sederhana hingga paling kompleks adalah ....",
+        opsi: {
+          A: "Sel → Organ → Jaringan → Sistem organ → Organisme",
+          B: "Sel → Jaringan → Organ → Sistem organ → Organisme",
+          C: "Jaringan → Sel → Organ → Sistem organ → Organisme",
+          D: "Sel → Jaringan → Sistem organ → Organ → Organisme"
+        },
+        kunci: "B",
+        pembahasan: "Urutan hierarki kehidupan yang benar: Sel → Jaringan → Organ → Sistem Organ → Organisme."
+      },
+      {
+        no: 12,
+        bab: "Bab 1",
+        indikator: "Prinsip diferensiasi sel punca untuk pengobatan",
+        pertanyaan: "Sel punca (stem cell) banyak dimanfaatkan dalam dunia medis untuk terapi pengobatan karena memiliki kemampuan ....",
+        opsi: {
+          A: "menghancurkan seluruh sel kanker secara langsung tanpa obat",
+          B: "membelah diri dan berdiferensiasi menjadi berbagai jenis sel khusus yang rusak",
+          C: "menghentikan proses penuaan pada seluruh organ tubuh",
+          D: "menggantikan fungsi antibodi dalam melawan virus"
+        },
+        kunci: "B",
+        pembahasan: "Sel punca bersifat belum terspesialisasi sehingga mampu memperbarui diri dan berdiferensiasi menjadi sel spesifik untuk mengganti jaringan yang rusak."
+      },
+      {
+        no: 13,
+        bab: "Bab 2",
+        indikator: "Membaca hasil uji Biuret, Benedict, iodin, dan kertas cokelat untuk mengidentifikasi zat makanan",
+        pertanyaan: "Hasil uji makanan pada ekstrak bahan X menunjukkan data sebagai berikut:\n1) Ditetesi larutan Lugol (Iodin): berubah menjadi biru kehitaman.\n2) Ditetesi reagen Biuret: berubah menjadi warna ungu.\n3) Ditetesi reagen Benedict dan dipanaskan: tetap berwarna biru.\nBerdasarkan data tersebut, bahan makanan X mengandung ....",
+        opsi: {
+          A: "amilum dan glukosa",
+          B: "amilum dan protein",
+          C: "protein dan glukosa",
+          D: "lemak dan protein"
+        },
+        kunci: "B",
+        pembahasan: "Lugol → biru kehitaman (positif amilum). Biuret → ungu (positif protein). Benedict tetap biru (negatif glukosa)."
+      },
+      {
+        no: 14,
+        bab: "Bab 2",
+        indikator: "Fungsi organ pencernaan",
+        pertanyaan: "Organ pencernaan yang berfungsi menyerap kembali air dan garam mineral dari sisa pencernaan serta membusukkan sisa makanan dengan bantuan bakteri Escherichia coli adalah ....",
+        opsi: {
+          A: "Lambung",
+          B: "Usus halus (ileum)",
+          C: "Usus besar (kolon)",
+          D: "Kerongkongan"
+        },
+        kunci: "C",
+        pembahasan: "Usus besar (kolon) mengatur kadar air pada feses dan menjadi tempat pembusukan sisa makanan oleh bakteri E. coli."
+      },
+      {
+        no: 15,
+        bab: "Bab 2",
+        indikator: "Menghitung total energi dari beberapa bahan makanan berdasarkan data kalori",
+        pertanyaan: "Dalam menu makan siang terdapat 150 gram nasi (175 kkal/100 g), 100 gram dada ayam panggang (165 kkal/100 g), dan 1 gelas jus jeruk (110 kkal). Total energi yang diperoleh dari menu tersebut adalah ....",
+        opsi: {
+          A: "450 kkal",
+          B: "537,5 kkal",
+          C: "587,5 kkal",
+          D: "612,5 kkal"
+        },
+        kunci: "B",
+        pembahasan: "Nasi = 1,5 × 175 = 262,5 kkal. Ayam = 1 × 165 = 165 kkal. Jus = 110 kkal. Total = 262,5 + 165 + 110 = 537,5 kkal."
+      },
+      {
+        no: 16,
+        bab: "Bab 2",
+        indikator: "Jenis-jenis enzim pencernaan beserta fungsinya, serta HCl dan empedu",
+        pertanyaan: "Pasangan yang tepat antara enzim/zat pencernaan dengan fungsinya adalah ....",
+        opsi: {
+          A: "Pepsin – mengubah amilum menjadi maltosa",
+          B: "Lipase – mengemulsikan lemak menjadi butiran kecil",
+          C: "Asam klorida (HCl) – membunuh kuman penyakit dan mengaktifkan pepsinogen",
+          D: "Empedu – mencerna protein menjadi asam amino"
+        },
+        kunci: "C",
+        pembahasan: "HCl di lambung membunuh kuman dan mengaktifkan pepsinogen menjadi pepsin. Empedu mengemulsi lemak, sedangkan lipase mencerna lemak menjadi asam lemak dan gliserol."
+      },
+      {
+        no: 17,
+        bab: "Bab 2",
+        indikator: "Sumber, jenis, dan fungsi dari nutrisi makanan (karbohidrat, protein, dan lemak)",
+        pertanyaan: "Nutrisi makanan yang berfungsi sebagai zat pembangun sel-sel tubuh yang rusak, penyusun enzim dan hormon, serta banyak terkandung pada putih telur, ikan, dan kacang kedelai adalah ....",
+        opsi: {
+          A: "Karbohidrat",
+          B: "Protein",
+          C: "Lemak jenuh",
+          D: "Serat selulosa"
+        },
+        kunci: "B",
+        pembahasan: "Protein berperan utama sebagai zat pembangun, memperbaiki jaringan rusak, dan menyusun enzim serta antibodi."
+      },
+      {
+        no: 18,
+        bab: "Bab 2",
+        indikator: "Pencernaan mekanis dan kimiawi",
+        pertanyaan: "Proses pencernaan mekanis dan kimiawi secara bersamaan terjadi pada organ ....",
+        opsi: {
+          A: "Kerongkongan dan usus besar",
+          B: "Mulut dan lambung",
+          C: "Usus halus dan anus",
+          D: "Kerongkongan dan lambung"
+        },
+        kunci: "B",
+        pembahasan: "Di mulut terjadi pengunyahan gigi (mekanis) dan kerja enzim ptialin (kimiawi). Di lambung terjadi pengadukan otot lambung (mekanis) dan kerja enzim pepsin/renin/HCl (kimiawi)."
+      },
+      {
+        no: 19,
+        bab: "Bab 2",
+        indikator: "Fungsi komponen padat darah dan komponen cair darah (plasma darah)",
+        pertanyaan: "Komponen darah yang berupa cairan kekuningan (sekitar 55% volume darah) dan berfungsi mengangkut sari-sari makanan, hormon, serta zat sisa metabolisme adalah ....",
+        opsi: {
+          A: "Plasma darah",
+          B: "Eritrosit",
+          C: "Leukosit",
+          D: "Trombosit"
+        },
+        kunci: "A",
+        pembahasan: "Plasma darah adalah bagian cair darah yang mengangkut sari makanan, hormon, protein darah, dan sisa metabolisme."
+      },
+      {
+        no: 20,
+        bab: "Bab 2",
+        indikator: "Aliran darah pada peredaran darah kecil dan peredaran darah besar",
+        pertanyaan: "Urutan aliran darah pada sistem peredaran darah kecil yang benar adalah ....",
+        opsi: {
+          A: "Bilik kiri → Aorta → Seluruh tubuh → Serambi kanan",
+          B: "Bilik kanan → Arteri pulmonalis → Paru-paru → Vena pulmonalis → Serambi kiri",
+          C: "Serambi kanan → Vena pulmonalis → Paru-paru → Arteri pulmonalis → Bilik kiri",
+          D: "Bilik kiri → Arteri pulmonalis → Paru-paru → Vena cava → Serambi kanan"
+        },
+        kunci: "B",
+        pembahasan: "Peredaran darah kecil (jantung–paru-paru–jantung): Bilik kanan → arteri pulmonalis → paru-paru → vena pulmonalis → serambi kiri."
+      },
+      {
+        no: 21,
+        bab: "Bab 2",
+        indikator: "Komponen darah yang berperan dalam mekanisme pembekuan darah dan urutan prosesnya",
+        pertanyaan: "Ketika kulit terluka, trombosit pecah mengeluarkan enzim trombokinase. Selanjutnya trombokinase dengan bantuan ion kalsium dan vitamin K akan mengubah ....",
+        opsi: {
+          A: "fibrinogen menjadi benang-benang fibrin",
+          B: "protrombin menjadi trombin",
+          C: "hemoglobin menjadi oksihemoglobin",
+          D: "trombin menjadi protrombin"
+        },
+        kunci: "B",
+        pembahasan: "Urutan pembekuan darah: Trombosit pecah → trombokinase → mengubah protrombin menjadi trombin (dibantu Ca2+ dan Vit K) → trombin mengubah fibrinogen menjadi benang fibrin."
+      },
+      {
+        no: 22,
+        bab: "Bab 2",
+        indikator: "Memahami bagian jantung yang kaya oksigen dan karbon dioksida serta sistole/diastole",
+        pertanyaan: "Ruang jantung yang menerima darah kaya oksigen langsung dari paru-paru dan memompanya ke seluruh tubuh berturut-turut adalah ....",
+        opsi: {
+          A: "Serambi kanan dan bilik kanan",
+          B: "Serambi kiri dan bilik kiri",
+          C: "Bilik kanan dan serambi kiri",
+          D: "Serambi kanan dan bilik kiri"
+        },
+        kunci: "B",
+        pembahasan: "Jantung bagian kiri (serambi kiri dan bilik kiri) berisi darah kaya oksigen dari paru-paru untuk dipompa ke seluruh tubuh."
+      },
+      {
+        no: 23,
+        bab: "Bab 2",
+        indikator: "Fungsi bagian-bagian organ pernapasan",
+        pertanyaan: "Pertukaran gas oksigen (O2) dan karbon dioksida (CO2) secara difusi pada sistem pernapasan manusia berlangsung di bagian ....",
+        opsi: {
+          A: "Trakea",
+          B: "Bronkus",
+          C: "Alveolus",
+          D: "Laring"
+        },
+        kunci: "C",
+        pembahasan: "Alveolus memiliki dinding sangat tipis (selapis sel) dan kaya kapiler darah sehingga efektif untuk difusi gas O2 dan CO2."
+      },
+      {
+        no: 24,
+        bab: "Bab 2",
+        indikator: "Kapasitas vital paru-paru berdasarkan data volume udara pernapasan",
+        pertanyaan: "Diketahui data volume udara pernapasan seorang atlet:\n- Volume tidal = 500 mL\n- Volume cadangan inspirasi = 1.500 mL\n- Volume cadangan ekspirasi = 1.500 mL\n- Volume residu = 1.000 mL\nBesarnya kapasitas vital paru-paru atlet tersebut adalah ...
